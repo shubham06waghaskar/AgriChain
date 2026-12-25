@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parts :: head('Create account')}"></head>
+<body class="account">
+<header th:replace="~{parts :: nav}"></header>
+<main class="wrap">
+  <div th:replace="~{parts :: messages}"></div>
+<section class="panel card">
+  <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#leaf"></use></svg> Join AgriChain</div>
+  <h1>Create an account</h1>
+  <p>Choose a public display name. Your email, mobile number and address stay off the trace page.</p>
+  <form class="fields" th:action="@{/register}" th:object="${signup}" method="post">
+    <div th:replace="~{parts :: errors}"></div>
+    <div class="split">
+      <label>Display name<input th:field="*{name}" minlength="2" maxlength="80" required placeholder="Farm, business or name"></label>
+      <label>Role<select th:field="*{role}" required>
+        <option value="FARMER">Farmer</option><option value="DISTRIBUTOR">Distributor</option>
+        <option value="RETAILER">Retailer</option><option value="CONSUMER">Consumer</option>
+      </select></label>
+    </div>
+    <label>Email address<input th:field="*{email}" type="email" autocomplete="email" maxlength="200" required></label>
+    <label>Password<input type="password" name="password" autocomplete="new-password" required minlength="10" maxlength="72" aria-describedby="rules">
+      <small id="rules">Use 10 or more characters with an uppercase letter, a lowercase letter and a number.</small>
+    </label>
+    <details><summary>Optional contact details</summary><div class="fields">
+      <label>Mobile number<input th:field="*{mobile}" type="tel" autocomplete="tel" maxlength="16"></label>
+      <label>Address<input th:field="*{address}" autocomplete="street-address" maxlength="180"></label>
+    </div></details>
+    <button>Create account <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></button>
+  </form>
+  <p class="after">Already registered? <a href="/login">Sign in</a></p>
+</section>
+</main>
+<footer th:replace="~{parts :: footer}"></footer>
+</body>
+</html>

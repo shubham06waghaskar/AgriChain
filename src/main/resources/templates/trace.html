@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parts :: head('Batch journey')}"></head>
+<body class="trace">
+<header th:replace="~{parts :: nav}"></header>
+<main class="wrap">
+  <div th:replace="~{parts :: messages}"></div>
+<a class="back" href="/" th:if="${member == null}"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#back"></use></svg> Trace another batch</a>
+<a class="back" href="/dashboard" th:if="${member != null}"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#back"></use></svg> Dashboard</a>
+<section class="trace-top heading">
+  <div class="row">
+    <div class="fruit" th:classappend="${b.artwork}"><img alt="" th:src="|/assets/${b.artwork}.svg|"></div>
+    <div>
+      <div class="row"><span class="mono" th:text="${b.code}"></span><span th:if="${b.sample}" class="sample-label">Sample batch</span></div>
+      <h1 th:text="${b.crop}"></h1>
+    </div>
+  </div>
+  <div class="row">
+    <span th:replace="~{parts :: status(${b})}"></span>
+    <a th:if="${writable}" class="button" href="#add"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg> Add event</a>
+  </div>
+</section>
+<div class="alert validate" th:classappend="${check.valid ? '' : 'warn'}" role="status">
+  <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg><div>
+    <strong th:text="${check.valid ? 'Hash chain verified' : 'Integrity warning'}"></strong>
+    <span th:text="${check.message}"></span>
+  </div>
+  <a th:href="|/trace/${b.code}|" class="small secondary button">Verify again</a>
+</div>
+<div class="columns">
+  <div>
+    <section class="card sheet">
+      <h2>Batch details</h2>
+      <dl>
+        <div><dt>Place of origin</dt><dd th:text="${b.origin}"></dd></div>
+        <div><dt>Harvest date</dt><dd th:text="${#temporals.format(b.harvest, 'dd MMM yyyy')}"></dd></div>
+        <div><dt>Farmer</dt><dd th:text="${b.farmer.name}"></dd></div>
+        <div><dt>Quantity</dt><dd th:text="${b.weight}"></dd></div>
+      </dl>
+    </section>
+    <section class="card sheet">
+      <div class="heading"><h2>Batch journey</h2><span class="muted">Times in IST</span></div>
+      <ol class="timeline">
+        <li>
+          <div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#leaf"></use></svg></div>
+          <div class="entry">
+            <div class="heading"><h3>Batch registered</h3><time th:text="${#temporals.format(b.registeredAt, 'dd MMM yyyy · HH:mm')}"></time></div>
+            <p th:text="|${b.farmer.name} · ${b.origin}|"></p>
+            <details><summary>View hash</summary><code th:text="${b.batchHash}"></code></details>
+          </div>
+        </li>
+        <li th:each="e : ${events}">
+          <div class="tile" th:switch="${e.type.name()}">
+            <span th:case="'TRANSPORT'"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#truck"></use></svg></span>
+            <span th:case="'HANDOFF'"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#handoff"></use></svg></span>
+            <span th:case="*"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg></span>
+          </div>
+          <div class="entry">
+            <div class="heading"><h3 th:text="${e.type.label}"></h3>
+              <time th:text="${#temporals.format(e.occurredAt, 'dd MMM yyyy · HH:mm')}"></time></div>
+            <p><span th:text="${e.handler.name}"></span><span th:if="${e.recipient != null}" th:text="| → ${e.recipient.name}|"></span> · <span th:text="${e.location}"></span></p>
+            <p th:if="${!e.note.isEmpty()}" th:text="${e.note}"></p>
+            <details><summary>View linked hashes</summary>
+              <small>Previous hash</small><code th:text="${e.previousHash}"></code>
+              <small>Event hash</small><code th:text="${e.eventHash}"></code>
+            </details>
+          </div>
+        </li>
+      </ol>
+    </section>
+    <section th:if="${writable}" class="card sheet" id="add">
+      <h2>Add an event</h2><p>Events are public and cannot be edited. A handoff transfers update access immediately.</p>
+      <form class="fields" th:action="|/batches/${b.code}/events|" method="post">
+        <input type="hidden" name="head" th:value="${b.head}">
+        <label>Event type<select name="type" id="event-type" required>
+          <option value="TRANSPORT">Transport update</option><option value="HANDOFF">Handoff</option>
+          <option th:if="${member.role.name() == 'RETAILER'}" value="DELIVERED">Delivered to store · final</option>
+        </select></label>
+        <label id="recipient">Next handler’s email<input type="email" name="recipient" maxlength="200">
+          <small>Use the registered email of a distributor or retailer. Only their display name is public.</small>
+        </label>
+        <label>Location<input name="location" placeholder="e.g. Market Yard, Pune" minlength="2" maxlength="120" required></label>
+        <label>Public note (optional)<textarea name="note" rows="3" maxlength="300" placeholder="Packing, travel or delivery details"></textarea></label>
+        <button>Record event <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></button>
+      </form>
+    </section>
+  </div>
+  <aside>
+    <section class="card sheet qr-card">
+      <h2>Batch QR label</h2>
+      <img class="qr" th:src="|/trace/${b.code}/qr.png|" alt="QR code linking to this batch">
+      <strong class="mono" th:text="${b.code}"></strong>
+      <p class="print-text" th:text="|${b.crop} · ${b.weight} · ${b.origin}|"></p>
+      <div class="fields">
+        <a class="button" th:href="|/trace/${b.code}/qr.png|" th:download="|${b.code}.png|"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#download"></use></svg> Download QR</a>
+        <button class="secondary" type="button" id="print"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#print"></use></svg> Print label</button>
+        <button class="text-btn" type="button" id="copy"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#copy"></use></svg> Copy trace link</button>
+      </div>
+      <small th:if="${#strings.startsWith(url,'http://localhost:')}" class="local">Local QR label. Set AGRICHAIN_BASE_URL to a phone-accessible address before printing for mobile use.</small>
+    </section>
+    <section class="card sheet holder">
+      <h3>Current handler</h3>
+      <strong th:text="${b.holder.name}"></strong>
+      <small th:text="${b.holder.role.label}"></small>
+    </section>
+    <p class="muted note">Verification checks the stored record history. It cannot confirm the accuracy of the original entries.</p>
+  </aside>
+</div>
+</main>
+<footer th:replace="~{parts :: footer}"></footer>
+</body>
+</html>

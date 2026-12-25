@@ -1,0 +1,8 @@
+* text=auto
+mvnw text eol=lf
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.java text eol=lf
+*.html text eol=lf
+*.woff2 binary
+*.webp binary

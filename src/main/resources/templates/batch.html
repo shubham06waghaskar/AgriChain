@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parts :: head('Register batch')}"></head>
+<body class="">
+<header th:replace="~{parts :: nav}"></header>
+<main class="wrap">
+  <div th:replace="~{parts :: messages}"></div>
+<section class="panel card">
+  <a href="/dashboard" class="back"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#back"></use></svg> Dashboard</a>
+  <h1>Register a batch</h1><p>These details appear on the public trace page. Check them carefully before saving.</p>
+  <form class="fields" th:object="${batch}" th:action="@{/batches}" method="post">
+    <div th:replace="~{parts :: errors}"></div>
+    <label>Crop name<input th:field="*{crop}" placeholder="e.g. Sugarcane" minlength="2" maxlength="80" required></label>
+    <div class="split">
+      <label>Quantity (kg)<input type="number" th:field="*{quantity}" placeholder="e.g. 500" min="0.01" max="999999999.99" step="0.01" required></label>
+      <label>Harvest date<input type="date" th:field="*{harvest}" th:max="${today}" min="1900-01-01" required></label>
+    </div>
+    <label>Place of origin<input th:field="*{origin}" placeholder="e.g. Baramati, Maharashtra" minlength="2" maxlength="120" required></label>
+    <button>Register batch <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></button>
+  </form>
+</section>
+</main>
+<footer th:replace="~{parts :: footer}"></footer>
+</body>
+</html>

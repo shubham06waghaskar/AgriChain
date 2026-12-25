@@ -1,0 +1,15 @@
+services:
+  agrichain:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      AGRICHAIN_BASE_URL: ${AGRICHAIN_BASE_URL:-http://localhost:8080}
+      AGRICHAIN_DB_PASSWORD: ${AGRICHAIN_DB_PASSWORD:-}
+      AGRICHAIN_SAMPLES: ${AGRICHAIN_SAMPLES:-true}
+      AGRICHAIN_ADMIN_EMAIL: ${AGRICHAIN_ADMIN_EMAIL:-}
+      AGRICHAIN_ADMIN_PASSWORD: ${AGRICHAIN_ADMIN_PASSWORD:-}
+    volumes:
+      - agrichain-data:/app/data
+volumes:
+  agrichain-data:

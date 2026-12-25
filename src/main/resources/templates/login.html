@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parts :: head('Sign in')}"></head>
+<body class="account">
+<header th:replace="~{parts :: nav}"></header>
+<main class="wrap">
+  <div th:replace="~{parts :: messages}"></div>
+<section class="panel card narrow">
+  <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#leaf"></use></svg> Member access</div>
+  <h1>Welcome back</h1><p>Sign in to manage your batches and handoffs.</p>
+  <div class="alert warn" role="alert" th:if="${param.error != null}">Email or password incorrect. Please try again.</div>
+  <div class="alert" th:if="${param.created != null}">Account created. Sign in to open your dashboard.</div>
+  <form method="post" th:action="@{/login}" class="fields">
+    <label>Email address<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button>Sign in <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></button>
+  </form>
+  <p class="after">New to AgriChain? <a href="/register">Create an account</a></p>
+</section>
+</main>
+<footer th:replace="~{parts :: footer}"></footer>
+</body>
+</html>

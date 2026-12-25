@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parts :: head('Scan QR code')}"></head>
+<body class="account">
+<header th:replace="~{parts :: nav}"></header>
+<main class="wrap">
+  <div th:replace="~{parts :: messages}"></div>
+<section class="panel card narrow">
+  <a class="back" href="/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#back"></use></svg> Trace a batch</a>
+  <div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#scan"></use></svg></div>
+  <h1>Scan a QR code</h1>
+  <p>Use your phone’s camera to open the label link directly, or choose a clear photo of the QR code here.</p>
+  <form th:action="@{/scan}" enctype="multipart/form-data" class="fields" method="post">
+    <label>QR photo<input type="file" required name="photo" accept="image/jpeg,image/png">
+      <small>JPG or PNG · Up to 5 MB and 16 megapixels</small>
+    </label>
+    <button><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#scan"></use></svg> Read QR code</button>
+  </form>
+  <p class="after">No photo? <a href="/">Enter the batch ID</a></p>
+</section>
+</main>
+<footer th:replace="~{parts :: footer}"></footer>
+</body>
+</html>

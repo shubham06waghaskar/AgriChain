@@ -1,0 +1,9 @@
+{
+  "name": "AgriChain Java 17",
+  "image": "mcr.microsoft.com/devcontainers/java:1-17-bookworm",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {"label": "AgriChain", "onAutoForward": "openPreview"}
+  },
+  "postCreateCommand": "bash mvnw -B -ntp verify"
+}

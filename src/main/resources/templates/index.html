@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parts :: head('Trace a batch')}"></head>
+<body class="home">
+<header th:replace="~{parts :: nav}"></header>
+<main class="wrap">
+  <div th:replace="~{parts :: messages}"></div>
+<section class="hero">
+  <div class="intro">
+    <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#leaf"></use></svg> Farm-to-market traceability</div>
+    <h1>Trace your produce<span>.</span></h1>
+    <p>See where your food was grown, who handled it and how it reached the market.</p>
+    <div class="find">
+      <form th:replace="~{parts :: search}"></form>
+      <a class="scan" href="/scan" aria-label="Scan QR code" title="Scan QR code"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#scan"></use></svg></a>
+    </div>
+    <div class="example" th:if="${!samples.isEmpty()}">Try a sample ID
+      <a th:href="|/trace/${samples[0].code}|" th:text="${samples[0].code}"></a>
+      <span>or</span> <a href="/scan">scan a QR code</a>
+    </div>
+  </div>
+</section>
+<section class="samples" th:unless="${samples.isEmpty()}">
+  <div class="heading">
+    <h2>Sample batches</h2>
+    <span class="muted">Select a batch to explore its journey</span>
+  </div>
+  <div class="grid3">
+    <a class="card sample" th:each="b : ${samples}" th:href="|/trace/${b.code}|">
+      <div class="row spread"><span class="mono" th:text="${b.code}"></span>
+        <span th:replace="~{parts :: status(${b})}"></span>
+      </div>
+      <div class="row product">
+        <div class="fruit" th:classappend="${b.artwork}"><img alt="" th:src="|/assets/${b.artwork}.svg|"></div>
+        <div><h3 th:text="${b.crop}"></h3><div class="muted row"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#pin"></use></svg><span th:text="${b.origin}"></span></div></div>
+      </div>
+      <div class="row spread bottom"><span class="muted row"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#box"></use></svg><span th:text="${b.weight}"></span></span><span class="row">View journey <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></span></div>
+    </a>
+  </div>
+</section>
+<section id="guide">
+  <h2>How it works</h2>
+  <div class="grid3">
+    <article><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#leaf"></use></svg></div><h3>Register a harvest</h3><p>A farmer records the crop, weight, harvest date and origin. Each batch gets a unique ID and a QR label.</p></article>
+    <article><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#truck"></use></svg></div><h3>Record each handoff</h3><p>The current handler adds transport updates and transfers custody to a distributor or retailer.</p></article>
+    <article><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg></div><h3>Verify the journey</h3><p>Scan the label or enter an ID. AgriChain recalculates the SHA-256 hashes and flags changes to linked records.</p></article>
+  </div>
+  <details><summary>What does verification tell me?</summary>
+    <p>A match means the saved records agree with their linked hashes. It cannot prove the original information was true. This academic prototype stores the chain in one database. An operator who can rewrite all data and hashes could change its history.</p>
+  </details>
+</section>
+</main>
+<footer th:replace="~{parts :: footer}"></footer>
+</body>
+</html>

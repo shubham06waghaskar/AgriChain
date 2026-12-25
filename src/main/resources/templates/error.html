@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parts :: head('Request unavailable')}"></head>
+<body class="">
+<header th:replace="~{parts :: nav}"></header>
+<main class="wrap">
+  <div th:replace="~{parts :: messages}"></div>
+<section class="panel card narrow">
+  <div class="eyebrow" th:text="|Error ${status}|"></div>
+  <h1 th:text="${status == 404 ? 'Page not found' : (status == 403 ? 'Access denied' : 'Request failed')}"></h1>
+  <p th:text="${status == 404 ? 'Check your batch ID or page address.' : (status == 403 ? 'Check your account role and sign in again if your session has expired.' : 'Please go back and try again.')}"></p>
+  <a class="button" href="/"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#back"></use></svg> Return home</a>
+</section>
+</main>
+<footer th:replace="~{parts :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol viewBox="0 0 24 24" id="arrow"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol viewBox="0 0 24 24" id="back"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+<symbol viewBox="0 0 24 24" id="next"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol viewBox="0 0 24 24" id="search"><path d="M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2.2 5.4L21 21"/></symbol>
+<symbol viewBox="0 0 24 24" id="scan"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M7 7h3v3H7zm7 0h3v3h-3zM7 14h3v3H7zm7 0v3m3-3v.1m0 2.9v.1"/></symbol>
+<symbol viewBox="0 0 24 24" id="shield"><path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5ZM8 12l3 3 5-6"/></symbol>
+<symbol viewBox="0 0 24 24" id="pin"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Zm-5.3 0a2.7 2.7 0 1 1-5.4 0 2.7 2.7 0 1 1 5.4 0"/></symbol>
+<symbol viewBox="0 0 24 24" id="box"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+<symbol viewBox="0 0 24 24" id="leaf"><path d="M3 21c4-7 9-11 13-13m-9 9C0 7 14 4 21 3c-1 8-2 20-14 14Z"/></symbol>
+<symbol viewBox="0 0 24 24" id="plus"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol viewBox="0 0 24 24" id="truck"><path d="M2 17V5h12v12H8m6-9h4l4 5v4h-2m-6 0h2M8 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></symbol>
+<symbol viewBox="0 0 24 24" id="handoff"><path d="M3 7h18l-4-4M21 17H3l4 4"/></symbol>
+<symbol viewBox="0 0 24 24" id="check"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol viewBox="0 0 24 24" id="download"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol viewBox="0 0 24 24" id="print"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6Zm12-3h.1"/></symbol>
+<symbol viewBox="0 0 24 24" id="external"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+<symbol viewBox="0 0 24 24" id="copy"><path d="M9 9h12v12H9zm6-3V3H3v12h3"/></symbol>
+<symbol viewBox="0 0 24 24" id="link"><path d="M10 14l4-4M7 12l-2 2a4 4 0 0 0 5.6 5.6l3-3M17 12l2-2A4 4 0 1 0 13.4 4.4l-3 3"/></symbol>
+<symbol viewBox="0 0 24 24" id="user"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21c0-9 16-9 16 0"/></symbol>
+<symbol viewBox="0 0 24 24" id="qr"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m-7 0v4h3m4-7v.1m0 7v.1"/></symbol>
+</svg>

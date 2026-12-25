@@ -1,0 +1,12 @@
+.git
+target
+data
+preview
+dist
+.env*
+*.db
+**/*.jar
+*.zip
+*.pdf
+.idea
+.vscode

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${title} · AgriChain|">AgriChain</title>
+  <link rel="icon" href="/assets/brand.svg">
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+<header th:fragment="nav">
+  <div class="wrap nav">
+    <a class="brand" href="/"><img src="/assets/brand.svg" alt="">AgriChain</a>
+    <nav>
+      <a href="/" class="trace-nav">Trace a batch</a>
+      <a href="/#guide">How it works</a>
+      <a th:if="${member != null}" href="/dashboard">Dashboard</a>
+    </nav>
+    <div class="actions" th:if="${member == null}">
+      <a href="/login">Sign in</a>
+      <a class="button" href="/register">Create account <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></a>
+    </div>
+    <div class="actions" th:if="${member != null}">
+      <a href="/dashboard" class="who"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#user"></use></svg><span th:text="${member.name}"></span></a>
+      <form th:action="@{/logout}" method="post"><button class="secondary small">Sign out</button></form>
+    </div>
+  </div>
+</header>
+<div th:fragment="messages">
+  <div class="alert warn" role="alert" th:if="${warning}" th:text="${warning}"></div>
+  <div class="alert" role="status" th:if="${success}" th:text="${success}"></div>
+</div>
+<div th:fragment="errors" class="alert warn" role="alert" th:if="${#fields.hasAnyErrors()}">
+  <div th:each="err : ${#fields.detailedErrors()}" th:text="|${err.field} — ${err.message}|"></div>
+</div>
+<form th:fragment="search" class="lookup" action="/trace" method="get">
+  <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg>
+  <input name="code" type="search" aria-label="Batch ID" placeholder="Enter batch ID" maxlength="300" required>
+  <button>Trace batch <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></button>
+</form>
+<span th:fragment="status(batch)" class="status" th:classappend="${batch.status == 'In transit' ? 'moving' : (batch.status == 'Registered' ? 'fresh' : '')}" th:text="${batch.status}"></span>
+<footer th:fragment="footer">
+  <div class="wrap foot">
+    <a class="brand" href="/"><img src="/assets/brand.svg" alt="">AgriChain</a>
+    <span>Group 17 · JSPM Narhe Technical Campus</span>
+    <a href="/#guide">About the project <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#external"></use></svg></a>
+  </div>
+</footer>
+</body></html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{parts :: head('Dashboard')}"></head>
+<body class="">
+<header th:replace="~{parts :: nav}"></header>
+<main class="wrap">
+  <div th:replace="~{parts :: messages}"></div>
+<section class="dashboard">
+  <div class="heading">
+    <div>
+      <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#user"></use></svg><span th:text="${member.role.label}"></span></div>
+      <h1 th:text="${member.admin ? 'Network audit' : (member.consumer ? 'Trace a batch' : 'My batches')}"></h1>
+      <p><strong th:text="${member.name}"></strong> · <span th:text="${member.email}"></span></p>
+    </div>
+    <a class="button" th:if="${member.farmer}" href="/batches/new"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg> Register batch</a>
+  </div>
+  <div th:unless="${member.consumer}">
+    <div class="stats grid3">
+      <div class="card"><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#box"></use></svg></div><div>Total batches<strong th:text="${rows.size()}"></strong></div></div>
+      <div class="card"><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#truck"></use></svg></div><div><span th:text="${member.admin ? 'Flagged' : 'In my custody'}"></span>
+        <strong th:text="${member.admin ? rows.size() - verified : active}"></strong></div></div>
+      <div class="card"><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg></div><div>Verified chains<strong th:text="${verified}"></strong></div></div>
+    </div>
+    <section th:if="${rows.isEmpty()}" class="card blank">
+      <div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#leaf"></use></svg></div>
+      <h2>No batches yet</h2>
+      <p th:if="${member.farmer}">Register your first harvest to create a QR label and start its journey.</p>
+      <p th:unless="${member.farmer or member.admin}">Ask the current handler to record a handoff to your account email. Received batches will appear here.</p>
+    </section>
+    <section th:unless="${rows.isEmpty()}">
+      <div class="heading"><h2>Batch records</h2>
+        <input class="filter" type="search" aria-label="Filter batches" placeholder="Filter by crop, ID or status" id="filter">
+      </div>
+      <div class="card ledger">
+        <a th:each="r : ${rows}" th:with="b=${r.batch}" th:href="|/trace/${b.code}|" class="ledger-row">
+          <div class="row"><div class="fruit" th:classappend="${b.artwork}"><img th:src="|/assets/${b.artwork}.svg|" alt=""></div>
+            <div><strong th:text="${b.crop}"></strong><small class="mono" th:text="${b.code}"></small></div>
+          </div>
+          <div><span th:text="${b.weight}"></span><small th:text="${b.origin}"></small></div>
+          <div><span th:text="${b.holder.name}"></span><small th:text="|${b.eventCount} events|"></small></div>
+          <div><span th:replace="~{parts :: status(${b})}"></span></div>
+          <span class="row good" th:if="${r.check.valid}"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg> Verified</span>
+          <span class="bad" th:unless="${r.check.valid}">Flagged</span>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#next"></use></svg>
+        </a>
+        <p id="no-match" hidden>No matching batches.</p>
+      </div>
+    </section>
+  </div>
+  <section class="search-area">
+    <h2 th:unless="${member.consumer}">Look up another batch</h2>
+    <p th:if="${member.consumer}">Check a label and view its verified event history.</p>
+    <div class="find">
+      <form th:replace="~{parts :: search}"></form>
+      <a class="scan" href="/scan" aria-label="Scan QR code"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#scan"></use></svg></a>
+    </div>
+    <a href="/" class="back" th:if="${member.consumer}">Explore examples <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></a>
+  </section>
+</section>
+</main>
+<footer th:replace="~{parts :: footer}"></footer>
+</body>
+</html>
