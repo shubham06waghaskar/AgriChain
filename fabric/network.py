@@ -11,6 +11,25 @@ ORG = [('Farm','farm',7051),('Transit','transit',8051),('Retail','retail',9051)]
 ORDER = '127.0.0.1:7050'
 CH = 'supply'
 proc = []
+COMPACT = '--compact' in sys.argv
+PUBLIC_WEB = '--public-web' in sys.argv
+if COMPACT:
+    # Limits apply separately to each native process. Peer state stays separate.
+    os.environ.update(GOGC='45', GOMEMLIMIT='32MiB', MALLOC_ARENA_MAX='2')
+
+def jvm(web):
+    if not COMPACT:
+        return ['java','-XX:ActiveProcessorCount=2','-Xmx384m' if web else '-Xmx128m']
+    flags = ['java','-XX:ActiveProcessorCount=1','-XX:+UseSerialGC','-XX:TieredStopAtLevel=1',
+             '-Xss384k','-Xms16m','-XX:ReservedCodeCacheSize=32m','-XX:MinHeapFreeRatio=10',
+             '-XX:MaxHeapFreeRatio=25','-Xmx84m' if web else '-Xmx40m',
+             '-Dio.grpc.netty.shaded.io.netty.allocator.numDirectArenas=1',
+             '-Dio.grpc.netty.shaded.io.netty.noPreferDirect=true']
+    if web:
+        flags += ['-Dserver.tomcat.threads.max=8','-Dserver.tomcat.threads.min-spare=2',
+                  '-Dspring.datasource.hikari.maximum-pool-size=5',
+                  '-Dspring.datasource.hikari.minimum-idle=1']
+    return flags
 os.umask(0o077)
 os.environ.update(PATH=str(DIST/'bin')+':'+os.environ['PATH'],FABRIC_CFG_PATH=str(N),
                   FABRIC_LOGGING_SPEC='WARN',GOMAXPROCS='2',NO_PROXY='127.0.0.1,localhost',no_proxy='127.0.0.1,localhost')
@@ -36,7 +55,7 @@ def check():
         if p.poll() is not None: raise RuntimeError(str(log)+' stopped\n'+log.read_text()[-2000:])
 
 def wait(port):
-    for i in range(225):
+    for i in range(675 if COMPACT else 225):
         check()
         try:
             with socket.create_connection(('127.0.0.1',port),.4): return
@@ -103,6 +122,7 @@ def orderer():
     args=['-o','127.0.0.1:9443','--ca-file',ca/'ca.crt','--client-cert',ca/'server.crt','--client-key',ca/'server.key']
     if CH not in run('osnadmin','channel','list',*args):
         print(run('osnadmin','channel','join',*args,'--channelID',CH,'--config-block','supply.block'))
+    # Give the single Raft node a chance to elect itself before joining peers.
     time.sleep(2.5)
 
 def peer_env(name,slug,port,admin=True):
@@ -158,10 +178,13 @@ cp "$1/connection.json" "$2/chaincode/server/" """}.items():
 
 def deploy(package):
     admins=[peer_env(*org) for org in ORG]
-    for name,slug,port in ORG:
-        cp=str(ROOT/'fabric/chaincode/target/classes')+':'+str(ROOT/'fabric/chaincode/target/dependency/*')
-        start('cc-'+slug,['java','-XX:ActiveProcessorCount=2','-Xmx128m','-cp',cp,
-            'in.agrichain.ledger.Custody',str(port+10)],dict(os.environ,CORE_CHAINCODE_ID_NAME=package))
+    cp=str(ROOT/'fabric/chaincode/target/classes')+':'+str(ROOT/'fabric/chaincode/target/dependency/*')
+    groups=[ORG] if COMPACT else [[org] for org in ORG]
+    for group in groups:
+        ports=[str(p+10) for _,_,p in group]
+        label='compact' if COMPACT else group[0][1]
+        start('cc-'+label,jvm(False)+['-cp',cp,'in.agrichain.ledger.Custody',*ports],
+              dict(os.environ,CORE_CHAINCODE_ID_NAME=package))
     for name,slug,port in ORG:
         wait(port+10)
         start('peer-'+slug,['peer','node','start'],peer_env(name,slug,port,False))
@@ -186,7 +209,15 @@ def deploy(package):
         state.write_text(package)
     print(run(*cc,'querycommitted','-C',CH,'-n','custody',env=admins[0]))
     for env in admins:
-        run('peer','chaincode','query','-C',CH,'-n','custody','-c','{"Args":["VerifyBatch","AC-0000000000"]}',env=env)
+        for attempt in range(6):
+            try:
+                run('peer','chaincode','query','-C',CH,'-n','custody','-c',
+                    '{"Args":["VerifyBatch","AC-0000000000"]}',env=env,quiet=attempt<5)
+                break
+            except RuntimeError:
+                check()
+                if attempt==5: raise
+                time.sleep(2)
     print('Three peers ready. Java chaincode',package,flush=True)
 
 def main():
@@ -204,10 +235,21 @@ def main():
     (WORK/'data').mkdir(exist_ok=True)
     env=dict(os.environ,AGRICHAIN_FABRIC_DIR=str(N/'clients'),
         AGRICHAIN_DB_URL='jdbc:h2:file:'+str(WORK/'data/agri')+';DB_CLOSE_ON_EXIT=FALSE')
-    app=start('web',['java','-XX:ActiveProcessorCount=2','-Xmx384m','-jar',str(ROOT/'target/AgriChain.jar'),
-                     '--server.address=127.0.0.1'],env)
+    address = '0.0.0.0' if PUBLIC_WEB else '127.0.0.1'
+    start('web',jvm(True)+['-jar',str(ROOT/'target/AgriChain.jar'),'--server.address='+address],env)
     port=int(env.get('PORT',8080))
     wait(port)
+    # Tomcat can open its socket before Spring finishes seeding examples.
+    if env.get('AGRICHAIN_SAMPLES','true').lower()=='true':
+        from urllib.request import urlopen
+        for attempt in range(60):
+            check()
+            try:
+                with urlopen(f'http://127.0.0.1:{port}/',timeout=15) as response:
+                    if b'/trace/AC-FAB0000001' in response.read(): break
+            except OSError: pass
+            time.sleep(1)
+        else: raise RuntimeError('Demo initialization incomplete. Check web.log.')
     print(f'Open http://localhost:{port} • Ctrl+C to stop • logs in {WORK}',flush=True)
     if '--test' in sys.argv:
         result=sp.run([sys.executable,str(ROOT/'scripts/fabric_test.py')],check=True,
