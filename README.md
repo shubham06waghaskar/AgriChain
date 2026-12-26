@@ -10,6 +10,15 @@ AgriChain follows a harvest from its farm of origin through transportation, hand
 
 [Open in GitHub Codespaces](https://codespaces.new/shubham06waghaskar/AgriChain) · [Viva guide in English and Marathi](docs/DEMO.md) · [Builds](https://github.com/shubham06waghaskar/AgriChain/actions)
 
+## Project team
+
+| Team member | GitHub |
+| --- | --- |
+| Rohit Waikar | [@rohitwaikar](https://github.com/rohitwaikar) |
+| Yash Shahane | [@yashshahane364-prog](https://github.com/yashshahane364-prog) |
+| Shubham Waghaskar | [@shubham06waghaskar](https://github.com/shubham06waghaskar) |
+| Shubham Raje | [@shubh-raje-01](https://github.com/shubh-raje-01) |
+
 ## Run on Windows
 
 1. Install a [Java 17 JDK](https://adoptium.net/temurin/releases/?version=17) and check `java -version`. Use a folder where you have write access.
