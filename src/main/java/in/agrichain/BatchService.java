@@ -72,8 +72,8 @@ public class BatchService {
         batch.origin = form.origin().strip();
         batch.farmer = batch.holder = farmer;
         batch.sample = sample;
-        batch.anchored = !sample && ledger.enabled();
-        batch.confirmationRequired = !sample && (confirm || ledger.enabled());
+        batch.anchored = ledger.enabled() && (!sample || InitialData.FABRIC_SAMPLE.equals(code));
+        batch.confirmationRequired = batch.isAnchored() || (!sample && confirm);
         batch.registeredAt = batch.updatedAt = at;
         batch.status = "Registered";
         batch.head = batch.batchHash = hashes.batch(batch);

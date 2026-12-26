@@ -51,7 +51,7 @@ public class QrService {
         return code; // Never navigate to a URL supplied in a QR image.
     }
 
-    String scan(MultipartFile photo) {
+    synchronized String scan(MultipartFile photo) {
         try (var bytes = photo.getInputStream(); var stream = ImageIO.createImageInputStream(bytes)) {
             var readers = ImageIO.getImageReaders(stream);
             if (!readers.hasNext()) throw new IllegalArgumentException();
@@ -61,7 +61,11 @@ public class QrService {
                 if (!Set.of("png","jpeg","jpg").contains(reader.getFormatName().toLowerCase(Locale.ROOT))
                         || (long) reader.getWidth(0)*reader.getHeight(0)>16_000_000L)
                     throw new IllegalArgumentException();
-                var image = new BufferedImageLuminanceSource(reader.read(0));
+                // Subsample camera photos while decoding to bound peak memory on small servers.
+                var parameters = reader.getDefaultReadParam();
+                int stride = (Math.max(reader.getWidth(0),reader.getHeight(0)) + 1599) / 1600;
+                parameters.setSourceSubsampling(stride,stride,0,0);
+                var image = new BufferedImageLuminanceSource(reader.read(0,parameters));
                 var bitmap = new BinaryBitmap(new HybridBinarizer(image));
                 return extract(new MultiFormatReader().decode(bitmap, Map.of(
                         DecodeHintType.TRY_HARDER, true, DecodeHintType.POSSIBLE_FORMATS,

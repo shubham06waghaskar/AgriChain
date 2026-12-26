@@ -11,6 +11,8 @@ import java.util.UUID;
 
 @Component
 class InitialData implements ApplicationRunner {
+    static final String FABRIC_SAMPLE = "AC-FAB0000001";
+    final LedgerService ledger;
     final Accounts accounts;
     final Batches batches;
     final BatchService crops;
@@ -23,7 +25,8 @@ class InitialData implements ApplicationRunner {
     @Value("${agrichain.admin.password:}") String adminPassword;
 
     InitialData(Accounts accounts, Batches batches, BatchService crops, EventService events,
-                PasswordEncoder encoder, Clock clock) {
+                PasswordEncoder encoder, Clock clock, LedgerService ledger) {
+        this.ledger = ledger;
         this.accounts = accounts;
         this.batches = batches;
         this.crops = crops;
@@ -35,6 +38,25 @@ class InitialData implements ApplicationRunner {
     Account example(String name, Role role) {
         return accounts.save(new Account(UUID.randomUUID()+"@example.invalid", name, null, null,
                 "disabled", role, false));
+    }
+
+    // These fictional accounts are disabled. The outbox submits every step in order.
+    // A pending sample is shown as pending until the network actually commits it.
+    private void createLedgerExample() {
+        var farm = example("Nira Valley Farm", Role.FARMER);
+        var truck = example("Deccan Fresh Logistics", Role.DISTRIBUTOR);
+        var shop = example("Pune Cane Market", Role.RETAILER);
+        LocalDate day = LocalDate.now(clock).minusDays(2);
+        var cane = crops.create(FABRIC_SAMPLE, farm, new Forms.Batch("Sugarcane",
+                new BigDecimal("1750.50"), day, "Baramati, Maharashtra"), day.atTime(6,30), true);
+        events.append(cane, EventType.REQUEST, truck, "Baramati", "Pickup requested.", day.atTime(7,0));
+        events.append(cane, EventType.REJECT, truck, "Baramati", "Truck unavailable until 9 am.", day.atTime(7,15));
+        events.append(cane, EventType.REQUEST, truck, "Baramati", "Pickup rescheduled.", day.atTime(8,50));
+        events.append(cane, EventType.ACCEPT, truck, "Baramati", "Load received and weighed.", day.atTime(9,0));
+        events.append(cane, EventType.TRANSPORT, null, "Daund", "Truck en route to Pune.", day.atTime(10,0));
+        events.append(cane, EventType.REQUEST, shop, "Market Yard, Pune", "Ready to unload.", day.atTime(12,0));
+        events.append(cane, EventType.ACCEPT, shop, "Market Yard, Pune", "Weight confirmed.", day.atTime(12,15));
+        events.append(cane, EventType.DELIVERED, null, "Market Yard, Pune", "Stock received.", day.atTime(12,30));
     }
 
     @Override @Transactional
@@ -50,7 +72,9 @@ class InitialData implements ApplicationRunner {
             else if (!existing.get().isAdmin())
                 throw new IllegalStateException("Admin email belongs to a member. Choose another.");
         }
-        if (!samples || batches.existsById("AC-1001")) return;
+        if (!samples) return;
+        if (ledger.enabled() && !batches.existsById(FABRIC_SAMPLE)) createLedgerExample();
+        if (batches.existsById("AC-1001")) return;
         var farm = example("Sahyadri Farms", Role.FARMER);
         var carrier = example("Deccan Fresh Logistics", Role.DISTRIBUTOR);
         var shop = example("Green Basket Market", Role.RETAILER);

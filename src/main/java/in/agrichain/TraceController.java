@@ -22,7 +22,10 @@ class TraceController {
 
     @GetMapping("/")
     String index(Model model) {
-        model.addAttribute("samples", batches.findBySampleTrueOrderByCodeAsc());
+        var examples = batches.findBySampleTrueOrderByCodeAsc();
+        model.addAttribute("samples", examples.stream().filter(b -> !b.isAnchored()).toList());
+        examples.stream().filter(CropBatch::isAnchored).findFirst()
+                .ifPresent(b -> model.addAttribute("ledgerExample", b));
         return "index";
     }
 

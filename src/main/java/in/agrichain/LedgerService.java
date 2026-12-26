@@ -21,7 +21,8 @@ class LedgerService {
     @Scheduled(fixedDelay=1500,initialDelay=1500)
     public void publish() {
         if (!enabled()) return;
-        for (LedgerRecord r: records.findTop10ByTxIdIsNullAndNextAttemptLessThanEqualOrderByNextAttemptAsc(System.currentTimeMillis())) {
+        for (LedgerRecord r: records.findTop10ByTxIdIsNullAndNextAttemptLessThanEqualOrderByNextAttemptAscStepAsc(System.currentTimeMillis())) {
+            if (r.step > 0 && records.existsByCodeAndStepLessThanAndTxIdIsNull(r.code, r.step)) continue;
             try {
                 r.txId=client.commit(r);
             } catch (Exception ex) {
