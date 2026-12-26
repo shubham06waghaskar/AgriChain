@@ -243,3 +243,12 @@ code{display:block;font-size:12px;font-weight:400;background:#f4f7f4;padding:10p
 .decision .fields{margin-top:16px;max-width:670px}
 @media(max-width:600px){.decision .split{display:grid;grid-template-columns:1fr}.fabric-panel h2{font-size:23px}.status{white-space:normal}}
 @media print{.fabric-panel,.local-note,.decision{display:none!important}}
+
+.ledger-invite{margin-top:24px;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:26px clamp(20px,3.3vw,44px);border-radius:21px;background:#113f33;color:#fffdf4}
+.ledger-invite .eyebrow{color:#ddedaf;font-size:12px}
+.ledger-invite h2{font-size:clamp(24px,2.4vw,32px);margin-top:9px}
+.ledger-invite p{color:#e0ebe2;margin-top:7px;font-size:15px}
+.ledger-invite small{color:#c4dbcc;margin-top:5px}
+.ledger-invite .button{background:#e3f1b5;color:#123d2e;flex-shrink:0}
+.ledger-invite .button:hover{background:#f5fbcf}
+@media(max-width:780px){.ledger-invite{flex-direction:column;align-items:start;gap:16px}.ledger-invite .eyebrow{letter-spacing:.08em}}
