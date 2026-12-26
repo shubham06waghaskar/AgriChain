@@ -52,7 +52,10 @@ def start(name, cmd, env=None):
 
 def check():
     for p,log in proc:
-        if p.poll() is not None: raise RuntimeError(str(log)+' stopped\n'+log.read_text()[-2000:])
+        if p.poll() is not None:
+            lines=log.read_text().splitlines()
+            cause=next((line for line in lines if 'panic:' in line), '')
+            raise RuntimeError(str(log)+' stopped\n'+cause[:500]+'\n'+'\n'.join(lines[-16:])[-2000:])
 
 def wait(port):
     for i in range(675 if COMPACT else 225):
@@ -136,6 +139,9 @@ def peer_env(name,slug,port,admin=True):
         GOSSIP_BOOTSTRAP=addr,GOSSIP_EXTERNALENDPOINT=addr,GOSSIP_ENDPOINT=addr,TLS_ENABLED='true',
         TLS_CERT_FILE=peer/'tls/server.crt',TLS_KEY_FILE=peer/'tls/server.key',TLS_ROOTCERT_FILE=peer/'tls/ca.crt')
     return dict(os.environ,**{'CORE_PEER_'+k:str(v) for k,v in opts.items()},
+        # The upstream snapshot default points at /var/hyperledger, outside our
+        # non-root data volume. Keep snapshots private and distinct for each peer.
+        CORE_LEDGER_SNAPSHOTS_ROOTDIR=str(N/('snapshots-'+slug)),
         CORE_OPERATIONS_LISTENADDRESS=f'127.0.0.1:{port+3}',AGRI_CC_PORT=str(port+10))
 
 def builder():
@@ -193,6 +199,8 @@ def deploy(package):
     peers=[]
     for env,(name,slug,port) in zip(admins,ORG):
         wait(port)
+        if not (N/('snapshots-'+slug)).is_dir():
+            raise RuntimeError('Peer did not initialize its own snapshot directory: '+slug)
         if CH not in run('peer','channel','list',env=env).splitlines():
             run('peer','channel','join','-b','supply.block',env=env)
         if package not in run(*cc,'queryinstalled',env=env):
