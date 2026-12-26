@@ -96,4 +96,14 @@ if __name__=='__main__':
     assert guest.path==trace and 'Delivered' in guest.page and '@example.test' not in guest.page
     assert LOCAL or 'data-proof="Confirmed"' in guest.page
     assert code in f.get('/dashboard')
+    if not LOCAL:
+        demo_path='/trace/AC-FAB0000001'
+        assert demo_path in guest.get('/')
+        assert 'data-proof="Confirmed"' in guest.get(demo_path)
+        assert 'Sugarcane' in guest.page and '9 ledger entries' in guest.page
+        receipts=re.findall(r'<code>([a-f0-9]{64})</code>',guest.page.split('class="columns"')[0])
+        assert len(receipts)==len(set(receipts))==9
+        guest.scan(guest.http.open(BASE+demo_path+'/qr.png').read())
+        assert guest.path==demo_path and 'data-proof="Confirmed"' in guest.page
+        print('PASS • read-only sugarcane example and all nine Fabric receipts verified')
     print('PASS • declined once, accepted twice, delivered, original label verified as guest',flush=True)
