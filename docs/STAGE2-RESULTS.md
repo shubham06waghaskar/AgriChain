@@ -29,7 +29,7 @@ One Linux lab run followed 1,750.50 kg of sample sugarcane from Baramati through
 | 7 | Retailer accepts | At retailer | `69fdf71adffd` | 2.19 |
 | 8 | Retailer confirms delivery | Delivered | `bee2170cbdf8` | 2.15 |
 
-The wait begins after the HTTP form submission returns. It includes polling and page rendering. These timings describe one run and do not measure network throughput. The IDs refer to a disposable private lab and cannot be looked up on the public Stage 1 site.
+The wait begins after the HTTP form submission returns. It includes polling and page rendering. These timings describe one run and do not measure network throughput. The IDs refer to a disposable private lab and cannot be looked up on the separately hosted demo.
 
 ## Reproduce
 
