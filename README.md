@@ -8,11 +8,13 @@ AgriChain follows a harvest from its farm of origin through transportation, hand
 
 ![AgriChain farm landscape](src/main/resources/static/assets/valley.webp)
 
-[Open in GitHub Codespaces](https://codespaces.new/shubham06waghaskar/AgriChain?ref=stage-2-fabric) · [Viva guide in English and Marathi](docs/DEMO.md) · [Builds](https://github.com/shubham06waghaskar/AgriChain/actions)
+[Live website](https://agrichain-jspm17.onrender.com/) · [View the live sugarcane ledger](https://agrichain-jspm17.onrender.com/trace/AC-FAB0000001) · [Stage 2 viva guide](docs/STAGE2.md) · [Builds](https://github.com/shubham06waghaskar/AgriChain/actions)
 
 ## Stage 2 · Hyperledger Fabric
 
-[Open the Stage 2 branch in Codespaces](https://codespaces.new/shubham06waghaskar/AgriChain?ref=stage-2-fabric) · [Setup and viva guide · English + मराठी](docs/STAGE2.md) · [Test results and receipts](docs/STAGE2-RESULTS.md)
+[Open main in Codespaces](https://codespaces.new/shubham06waghaskar/AgriChain?ref=main) · [Setup and viva guide · English + मराठी](docs/STAGE2.md) · [Test results and receipts](docs/STAGE2-RESULTS.md)
+
+On the public **Render demo**, open **View ledger demo** on the home page. The fictional sugarcane shipment has nine steps. After a cold start, the network commits them again. Wait for **Ledger · Confirmed** to inspect the transaction IDs. Create separate farmer, distributor and retailer accounts to try your own handoffs. Use fictional data and a unique test password. The free instance loses its database, credentials and ledger on sleep, restart or redeployment. Save evidence for your viva while the session is active.
 
 Run `bash fabric/start.sh` in Linux, WSL2 or Codespaces for three Fabric peers, Java chaincode and Spring Boot. **No Docker Desktop required.** Create a new batch for real Fabric receipts. The AC-1001 sample remains local and read-only.
 
@@ -71,6 +73,10 @@ flowchart TD
   Check --> Hash[SHA-256]
   Write --> Hash
   Write --> JPA[Spring Data JPA and H2]
+  JPA --> Outbox[Pending ledger events]
+  Outbox --> Gateway[Fabric Gateway]
+  Gateway --> Fabric[Three peers and one orderer]
+  Check --> Gateway
   Check --> JPA
 ```
 
@@ -100,17 +106,19 @@ The file database survives restarts in the same working directory. Stop the appl
 
 ## GitHub and deployment
 
-Clone this branch to work on Stage 2.
+Clone main to work on Stage 2.
 
 ```sh
-git clone --branch stage-2-fabric https://github.com/shubham06waghaskar/AgriChain.git
+git clone --branch main https://github.com/shubham06waghaskar/AgriChain.git
 cd AgriChain
 ```
 
 ### Full application
 
+- **Render** uses the Dockerfile at the root of main. The container starts the three-peer demo when Render environment variables are present. It builds and checks both Java projects and downloads the pinned Fabric binaries during the image build. Only the web application listens on the public interface. [Deployment notes](docs/STAGE2.md#public-render-demo) explain what resets.
+
 - **GitHub Actions** builds and tests Java 17 on pushes and pull requests, then uploads the JAR as the *AgriChain-Java17* artifact.
-- **GitHub Codespaces** can run the full server for development. Open a codespace, wait for setup, run `bash scripts/start.sh` and open forwarded port 8080. Access depends on the codespace session and port visibility. Keep it private when using personal data. Codespaces usage may count against the account’s allowance.
+- **GitHub Codespaces** can run the full server for development. Open a codespace, wait for setup, run `bash fabric/start.sh` and open forwarded port 8080. Access depends on the codespace session and port visibility. Keep it private when using personal data. Codespaces usage may count against the account’s allowance.
 - **Docker** can run the full app with `docker compose up --build`. The named volume stores H2 data. Use `docker compose down` to stop. For a persistent server use one Java instance, a writable persistent volume mounted at `/app/data`, HTTPS at the proxy, a fixed public base URL and proper production identity controls. A temporary filesystem loses records on redeploy.
 
 ### Read-only website
