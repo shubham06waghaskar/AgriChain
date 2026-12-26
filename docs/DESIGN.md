@@ -1,3 +1,5 @@
+> For Fabric and recipient approval, use the [Stage 2 guide](STAGE2.md). The notes below describe the original local mode.
+
 # Technical design and verification
 
 ## Scope

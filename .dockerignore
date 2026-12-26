@@ -10,3 +10,5 @@ dist
 *.pdf
 .idea
 .vscode
+.fabric
+fabric/chaincode/target

@@ -27,6 +27,35 @@
   </div>
   <a th:href="|/trace/${b.code}|" class="small secondary button">Verify again</a>
 </div>
+<section class="fabric-panel card" th:if="${b.anchored}" th:attr="data-proof=${proof.state}">
+  <div class="fabric-title"><div>
+    <small>HYPERLEDGER FABRIC · SUPPLY</small>
+    <h2 th:text="${'Ledger · ' + proof.state}"></h2>
+    <p th:text="${proof.message}"></p>
+  </div>
+  <a class="button secondary small" th:href="|/trace/${b.code}|">Refresh proof</a></div>
+  <details th:unless="${proof.receipts.isEmpty()}">
+    <summary th:text="|${proof.receipts.size()} ledger entries · View transaction IDs|"></summary>
+    <div th:each="r : ${proof.receipts}" class="tx-row">
+      <strong th:text="|#${r.step} · ${r.operation}|"></strong>
+      <code th:text="${r.txId == null ? 'Awaiting commit' : r.txId}"></code>
+    </div>
+  </details>
+</section>
+<div th:unless="${b.anchored}" class="local-note">Local record · No Fabric transaction for this batch.</div>
+<section th:if="${b.pending != null}" class="card sheet decision">
+  <h2>Handoff request</h2>
+  <p th:text="|${b.holder.name} is waiting for ${b.pending.name}. Custody changes only on acceptance.|"></p>
+  <form th:if="${respond}" class="fields" th:action="|/batches/${b.code}/events|" method="post">
+    <input type="hidden" name="head" th:value="${b.head}">
+    <label>Handoff location<input name="location" minlength="2" maxlength="120" required></label>
+    <label>Public note (optional)<input name="note" maxlength="300"></label>
+    <div class="split">
+      <button name="type" value="ACCEPT">Accept handoff</button>
+      <button name="type" value="REJECT" class="secondary">Reject handoff</button>
+    </div>
+  </form>
+</section>
 <div class="columns">
   <div>
     <section class="card sheet">
@@ -69,7 +98,7 @@
       </ol>
     </section>
     <section th:if="${writable}" class="card sheet" id="add">
-      <h2>Add an event</h2><p>Events are public and cannot be edited. A handoff transfers update access immediately.</p>
+      <h2>Add an event</h2><p>Events are public and cannot be edited. <span th:text="${b.confirmationRequired ? 'A handoff needs the recipient’s acceptance.' : 'A handoff transfers update access immediately.'}"></span></p>
       <form class="fields" th:action="|/batches/${b.code}/events|" method="post">
         <input type="hidden" name="head" th:value="${b.head}">
         <label>Event type<select name="type" id="event-type" required>

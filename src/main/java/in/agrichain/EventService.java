@@ -18,10 +18,12 @@ public class EventService {
     private final Batches batches;
     private final Events events;
     private final BatchService service;
+    private final LedgerService ledger;
     private final HashService hashes;
 
     EventService(Clock clock, Accounts accounts, Batches batches, Events events,
-                 BatchService service, HashService hashes) {
+                 BatchService service, HashService hashes, LedgerService ledger) {
+        this.ledger=ledger;
         this.clock = clock;
         this.accounts = accounts;
         this.batches = batches;
@@ -35,10 +37,19 @@ public class EventService {
         // Serialize writers for this batch, then check the exact head displayed in the form.
         CropBatch b = batches.lockByCode(BatchService.normalize(code))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        if (!actor.enabled || !b.holder.id.equals(actor.id) || b.sample
+        boolean decision=form.type().decision();
+        Account allowed=decision ? b.pending : b.holder;
+        if (!actor.enabled || allowed==null || !allowed.id.equals(actor.id) || b.sample
                 || actor.isConsumer() || actor.isAdmin())
-            throw new AccessDeniedException("Only the current handler can add updates.");
-        if (!service.audit(b).check().valid())
+            throw new AccessDeniedException("Only the current handler or the requested recipient can perform this action.");
+        if (form.type()==EventType.REQUEST)
+            throw new IllegalArgumentException("Choose Handoff to request a transfer.");
+        if (!decision && b.pending!=null)
+            throw new IllegalArgumentException("Waiting for the recipient to accept or decline.");
+        var trace=service.audit(b);
+        if (!trace.proof().allowsChange() && trace.check().valid())
+            throw new IllegalArgumentException(trace.proof().message());
+        if (!trace.check().valid())
             throw new IllegalArgumentException("Chain verification failed. Updates are locked.");
         if (!b.head.equals(form.head()))
             throw new IllegalArgumentException("A newer event was recorded. Review the timeline before submitting again.");
@@ -46,7 +57,7 @@ public class EventService {
             throw new IllegalArgumentException("This batch is already delivered.");
         if (form.location().strip().length() < 2)
             throw new IllegalArgumentException("Enter an event location.");
-        Account recipient = null;
+        Account recipient = decision ? b.pending : null;
         if (form.type() == EventType.HANDOFF) {
             if (form.recipient() == null || form.recipient().isBlank())
                 throw new IllegalArgumentException("Enter the next handler’s account email.");
@@ -58,7 +69,9 @@ public class EventService {
             throw new IllegalArgumentException("Only a retailer can mark delivery.");
         var now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.MILLIS);
         if (now.isBefore(b.updatedAt)) throw new IllegalArgumentException("Check the server clock before adding an event.");
-        append(b, form.type(), recipient, form.location().strip(),
+        EventType action=form.type()==EventType.HANDOFF && b.isConfirmationRequired() ?
+                EventType.REQUEST : form.type();
+        append(b, action, recipient, form.location().strip(),
                 form.note() == null ? "" : form.note().strip(), now);
     }
 
@@ -77,7 +90,9 @@ public class EventService {
         b.head = e.eventHash = hashes.event(b.code, e);
         b.status = type.status(recipient);
         b.updatedAt = at;
-        if (recipient != null) b.holder = recipient;
+        if (type.transfers()) b.holder = recipient;
+        b.pending = type==EventType.REQUEST ? recipient : null;
         events.save(e);
+        ledger.enqueue(b,e);
     }
 }

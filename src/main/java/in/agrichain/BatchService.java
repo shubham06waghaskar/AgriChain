@@ -19,11 +19,15 @@ public class BatchService {
     private final Clock clock;
     private final Batches batches;
     private final Events events;
+    private final LedgerService ledger;
+    @org.springframework.beans.factory.annotation.Value("${agrichain.confirm-handoffs:false}")
+    private boolean confirm;
     private final HashService hashes;
     private final VerificationService verifier;
     private final SecureRandom random = new SecureRandom();
 
-    BatchService(Clock clock, Batches batches, Events events, HashService hashes, VerificationService verifier) {
+    BatchService(Clock clock, Batches batches, Events events, HashService hashes, VerificationService verifier, LedgerService ledger) {
+        this.ledger=ledger;
         this.clock = clock;
         this.batches = batches;
         this.events = events;
@@ -31,9 +35,13 @@ public class BatchService {
         this.verifier = verifier;
     }
 
-    public record Trace(CropBatch batch, List<SupplyEvent> events, VerificationService.Result check) {
+    public record Trace(CropBatch batch, List<SupplyEvent> events, VerificationService.Result check, LedgerService.Proof proof) {
+        public boolean waitingFor(Account a) {
+            return a!=null && batch.pending!=null && a.id.equals(batch.pending.id) && check.valid()
+                && proof.allowsChange();
+        }
         public boolean writableBy(Account a) {
-            return a != null && !batch.sample && check.valid() && batch.holder.id.equals(a.id)
+            return a != null && batch.pending==null && proof.allowsChange() && !batch.sample && check.valid() && batch.holder.id.equals(a.id)
                     && !"Delivered".equals(batch.status);
         }
     }
@@ -64,22 +72,29 @@ public class BatchService {
         batch.origin = form.origin().strip();
         batch.farmer = batch.holder = farmer;
         batch.sample = sample;
+        batch.anchored = !sample && ledger.enabled();
+        batch.confirmationRequired = !sample && (confirm || ledger.enabled());
         batch.registeredAt = batch.updatedAt = at;
         batch.status = "Registered";
         batch.head = batch.batchHash = hashes.batch(batch);
-        return batches.save(batch);
+        CropBatch saved=batches.save(batch);
+        ledger.enqueue(saved,null);
+        return saved;
     }
 
-    Trace audit(CropBatch batch) {
+    Trace audit(CropBatch batch) { return audit(batch,false); }
+
+    private Trace audit(CropBatch batch, boolean full) {
         var history = events.findByBatchOrderByStepAsc(batch);
-        return new Trace(batch, history, verifier.verify(batch, history));
+        var result=verifier.verify(batch,history);
+        return new Trace(batch,history,result,ledger.check(batch,history,result.valid(),full));
     }
 
     @Transactional(readOnly=true, isolation=Isolation.REPEATABLE_READ)
     public Trace trace(String code) {
         var batch = batches.findById(normalize(code))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        return audit(batch);
+        return audit(batch,true);
     }
 
     @Transactional(readOnly=true, isolation=Isolation.REPEATABLE_READ)

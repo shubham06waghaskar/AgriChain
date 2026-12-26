@@ -1,4 +1,4 @@
-# AgriChain
+# AgriChain · Stage 2
 
 **Blockchain-Based Agricultural Supply Chain Traceability**
 
@@ -8,7 +8,15 @@ AgriChain follows a harvest from its farm of origin through transportation, hand
 
 ![AgriChain farm landscape](src/main/resources/static/assets/valley.webp)
 
-[Open in GitHub Codespaces](https://codespaces.new/shubham06waghaskar/AgriChain) · [Viva guide in English and Marathi](docs/DEMO.md) · [Builds](https://github.com/shubham06waghaskar/AgriChain/actions)
+[Open in GitHub Codespaces](https://codespaces.new/shubham06waghaskar/AgriChain?ref=stage-2-fabric) · [Viva guide in English and Marathi](docs/DEMO.md) · [Builds](https://github.com/shubham06waghaskar/AgriChain/actions)
+
+## Stage 2 · Hyperledger Fabric
+
+[Open the Stage 2 branch in Codespaces](https://codespaces.new/shubham06waghaskar/AgriChain?ref=stage-2-fabric) · [Setup and viva guide · English + मराठी](docs/STAGE2.md) · [Test results and receipts](docs/STAGE2-RESULTS.md)
+
+Run `bash fabric/start.sh` in Linux, WSL2 or Codespaces for three Fabric peers, Java chaincode and Spring Boot. **No Docker Desktop required.** Create a new batch for real Fabric receipts. The AC-1001 sample remains local and read-only.
+
+For Windows-only practice, use `Start-Stage2-Windows.cmd`. It uses a separate local H2 database and two-step handoffs without a Fabric network. The original launcher below keeps the one-step demo.
 
 ## Project team
 
@@ -19,7 +27,7 @@ AgriChain follows a harvest from its farm of origin through transportation, hand
 | Shubham Waghaskar | [@shubham06waghaskar](https://github.com/shubham06waghaskar) |
 | Shubham Raje | [@shubh-raje-01](https://github.com/shubh-raje-01) |
 
-## Run on Windows
+## Original local mode on Windows
 
 1. Install a [Java 17 JDK](https://adoptium.net/temurin/releases/?version=17) and check `java -version`. Use a folder where you have write access.
 2. Extract the entire project ZIP. Double-click **Start-AgriChain.cmd**. If the packaged JAR is present, the server starts directly. A source-only checkout runs the Maven Wrapper first and needs an internet connection.
@@ -66,7 +74,7 @@ flowchart TD
   Check --> JPA
 ```
 
-This Stage 1 prototype keeps one hash chain per batch in a central database. A successful check establishes consistency with the recorded hashes. It cannot validate a real-world harvest or protect against a complete database rewrite by a privileged operator. Hyperledger Fabric remains future work. Roles are self-declared and emails are not verified. Use demonstration data. Do not rely on this prototype for certification or production custody decisions.
+The original local mode keeps one hash chain per batch in a central database. A successful check establishes consistency with the recorded hashes. It cannot validate a real-world harvest or protect against a complete database rewrite by a privileged operator. In Stage 2 Fabric mode a separate ledger also records custody decisions and hash commitments. See the [Stage 2 guide](docs/STAGE2.md) for trust assumptions. Roles are self-declared and emails are not verified. Use demonstration data. Do not rely on this prototype for certification or production custody decisions.
 
 ## Options and persistence
 
@@ -92,10 +100,10 @@ The file database survives restarts in the same working directory. Stop the appl
 
 ## GitHub and deployment
 
-Clone the public project to work on it locally.
+Clone this branch to work on Stage 2.
 
 ```sh
-git clone https://github.com/shubham06waghaskar/AgriChain.git
+git clone --branch stage-2-fabric https://github.com/shubham06waghaskar/AgriChain.git
 cd AgriChain
 ```
 

@@ -1,9 +1,17 @@
 {
-  "name": "AgriChain Java 17",
+  "name": "AgriChain Stage 2 · Java 17 and Fabric",
   "image": "mcr.microsoft.com/devcontainers/java:1-17-bookworm",
-  "forwardPorts": [8080],
+  "forwardPorts": [
+    8080
+  ],
   "portsAttributes": {
-    "8080": {"label": "AgriChain", "onAutoForward": "openPreview"}
+    "8080": {
+      "label": "AgriChain",
+      "onAutoForward": "openPreview"
+    }
   },
-  "postCreateCommand": "bash mvnw -B -ntp verify"
+  "postCreateCommand": "bash mvnw -B -ntp verify",
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  }
 }

@@ -42,11 +42,11 @@
   <h2>How it works</h2>
   <div class="grid3">
     <article><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#leaf"></use></svg></div><h3>Register a harvest</h3><p>A farmer records the crop, weight, harvest date and origin. Each batch gets a unique ID and a QR label.</p></article>
-    <article><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#truck"></use></svg></div><h3>Record each handoff</h3><p>The current handler adds transport updates and transfers custody to a distributor or retailer.</p></article>
+    <article><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#truck"></use></svg></div><h3>Record each handoff</h3><p>The current handler adds transport updates and hands the batch to a distributor or retailer.</p></article>
     <article><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg></div><h3>Verify the journey</h3><p>Scan the label or enter an ID. AgriChain recalculates the SHA-256 hashes and flags changes to linked records.</p></article>
   </div>
   <details><summary>What does verification tell me?</summary>
-    <p>A match means the saved records agree with their linked hashes. It cannot prove the original information was true. This academic prototype stores the chain in one database. An operator who can rewrite all data and hashes could change its history.</p>
+    <p>A match means the saved records agree with their linked hashes. It cannot prove the original information was true. Local batches use one database. Fabric-enabled batches also compare their history with records on the supply channel. Rewriting local data and hashes can defeat local-only checks.</p>
   </details>
 </section>
 </main>
