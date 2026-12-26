@@ -34,7 +34,8 @@
     <p th:text="${proof.message}"></p>
   </div>
   <a class="button secondary small" th:href="|/trace/${b.code}|">Refresh proof</a></div>
-  <details th:unless="${proof.receipts.isEmpty()}">
+  <p th:if="${b.sample}">This is a fictional shipment. Its receipts come from the current three-peer demo network.</p>
+  <details th:unless="${proof.receipts.isEmpty()}" th:attr="open=${b.sample ? 'open' : null}">
     <summary th:text="|${proof.receipts.size()} ledger entries · View transaction IDs|"></summary>
     <div th:each="r : ${proof.receipts}" class="tx-row">
       <strong th:text="|#${r.step} · ${r.operation}|"></strong>
@@ -87,7 +88,7 @@
           <div class="entry">
             <div class="heading"><h3 th:text="${e.type.label}"></h3>
               <time th:text="${#temporals.format(e.occurredAt, 'dd MMM yyyy · HH:mm')}"></time></div>
-            <p><span th:text="${e.handler.name}"></span><span th:if="${e.recipient != null}" th:text="| → ${e.recipient.name}|"></span> · <span th:text="${e.location}"></span></p>
+            <p><span th:text="${e.type.name() == 'ACCEPT' or e.type.name() == 'REJECT' ? e.recipient.name : e.handler.name}"></span><span th:if="${e.recipient != null and e.type.name() != 'ACCEPT' and e.type.name() != 'REJECT'}" th:text="| → ${e.recipient.name}|"></span> · <span th:text="${e.location}"></span></p>
             <p th:if="${!e.note.isEmpty()}" th:text="${e.note}"></p>
             <details><summary>View linked hashes</summary>
               <small>Previous hash</small><code th:text="${e.previousHash}"></code>
