@@ -13,14 +13,35 @@ public final class Custody extends ChaincodeBase {
         "FARMER", "FarmMSP", "DISTRIBUTOR", "TransitMSP", "RETAILER", "RetailMSP");
 
     public static void main(String[] args) throws Exception {
-        var contract = new Custody();
-        contract.processEnvironmentOptions();
-        contract.validateOptions();
-        var settings=contract.getChaincodeConfig();
-        org.hyperledger.fabric.metrics.Metrics.initialize(settings);
-        org.hyperledger.fabric.traces.Traces.initialize(settings);
+        if (args.length==0) throw new IllegalArgumentException("Missing chaincode port");
+        // Each peer needs its own stream handler. The small demo shares JVM classes,
+        // while the default lab launches this entry point separately for every peer.
+        boolean first = true;
+        for (String address : args) {
+            int port = Integer.parseInt(address);
+            var contract = new Custody();
+            contract.processEnvironmentOptions();
+            contract.validateOptions();
+            var settings = contract.getChaincodeConfig();
+            if (first) {
+                org.hyperledger.fabric.metrics.Metrics.initialize(settings);
+                org.hyperledger.fabric.traces.Traces.initialize(settings);
+                first = false;
+            }
+            Thread listener = new Thread(() -> {
+                try { serve(contract,port); }
+                catch (Exception e) {
+                    e.printStackTrace();
+                    System.exit(1);
+                }
+            }, "custody-" + port);
+            listener.start();
+        }
+    }
+
+    private static void serve(Custody contract, int port) throws Exception {
         var config = new ChaincodeServerProperties();
-        config.setServerAddress(new InetSocketAddress("127.0.0.1", Integer.parseInt(args[0])));
+        config.setServerAddress(new InetSocketAddress("127.0.0.1", port));
         config.setTlsEnabled(false); // peer and chaincode must run on the same trusted host
         new NettyChaincodeServer(contract, config).start();
     }
