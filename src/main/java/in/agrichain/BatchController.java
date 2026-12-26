@@ -22,6 +22,9 @@ class BatchController {
     String dashboard(@ModelAttribute(value="member", binding=false) Account member, Model model) {
         var rows = service.dashboard(member);
         model.addAttribute("rows", rows);
+        model.addAttribute("inbox",rows.stream().filter(r -> r.waitingFor(member)).toList());
+        model.addAttribute("networkCount",rows.stream().filter(r -> r.batch().isAnchored()).count());
+        model.addAttribute("confirmedCount",rows.stream().filter(r -> r.proof().matches()).count());
         model.addAttribute("active", rows.stream().filter(r -> r.writableBy(member)).count());
         model.addAttribute("verified", rows.stream().filter(r -> r.check().valid()).count());
         return "dashboard";

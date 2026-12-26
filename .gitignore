@@ -26,3 +26,5 @@ __pycache__/
 .settings/
 .DS_Store
 Thumbs.db
+/fabric/chaincode/target/
+/.fabric/

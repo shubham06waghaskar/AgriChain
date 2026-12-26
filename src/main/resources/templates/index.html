@@ -20,6 +20,15 @@
     </div>
   </div>
 </section>
+<section class="ledger-invite" th:if="${ledgerExample != null}">
+  <div>
+    <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg>Stage 2 · Hyperledger Fabric</div>
+    <h2>Sugarcane from Baramati to Pune</h2>
+    <p>Follow a declined pickup, two accepted handoffs and delivery across three organizations.</p>
+    <small th:if="${temporaryDemo}">Demo accounts and transactions reset when the server sleeps or restarts.</small>
+  </div>
+  <a class="button" th:href="|/trace/${ledgerExample.code}|">View ledger demo <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></a>
+</section>
 <section class="samples" th:unless="${samples.isEmpty()}">
   <div class="heading">
     <h2>Sample batches</h2>
@@ -42,11 +51,11 @@
   <h2>How it works</h2>
   <div class="grid3">
     <article><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#leaf"></use></svg></div><h3>Register a harvest</h3><p>A farmer records the crop, weight, harvest date and origin. Each batch gets a unique ID and a QR label.</p></article>
-    <article><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#truck"></use></svg></div><h3>Record each handoff</h3><p>The current handler adds transport updates and transfers custody to a distributor or retailer.</p></article>
+    <article><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#truck"></use></svg></div><h3>Record each handoff</h3><p>The current handler records transport. In Stage 2, the recipient must accept a handoff before custody changes.</p></article>
     <article><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg></div><h3>Verify the journey</h3><p>Scan the label or enter an ID. AgriChain recalculates the SHA-256 hashes and flags changes to linked records.</p></article>
   </div>
   <details><summary>What does verification tell me?</summary>
-    <p>A match means the saved records agree with their linked hashes. It cannot prove the original information was true. This academic prototype stores the chain in one database. An operator who can rewrite all data and hashes could change its history.</p>
+    <p>A match means the saved records agree with their linked hashes. It cannot prove the original information was true. Local batches use one database. Fabric-enabled batches also compare their history with records on the supply channel. Rewriting local data and hashes can defeat local-only checks.</p>
   </details>
 </section>
 </main>

@@ -11,6 +11,11 @@ class WebSupport {
     private final AccountService accounts;
     WebSupport(AccountService accounts) { this.accounts = accounts; }
 
+    @ModelAttribute("temporaryDemo")
+    boolean temporaryDemo(@org.springframework.beans.factory.annotation.Value("${agrichain.temporary-demo:false}") boolean demo) {
+        return demo;
+    }
+
     @ModelAttribute(value="member", binding=false)
     Account member(Principal principal) { return accounts.current(principal); }
 

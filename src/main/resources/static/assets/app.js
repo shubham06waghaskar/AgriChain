@@ -34,3 +34,16 @@ copy?.addEventListener("click", async () => {
     window.prompt("Copy this trace link", url);
   }
 });
+
+// Refresh a pending read-only trace a few times without resubmitting a form.
+if (document.querySelector('.fabric-panel[data-proof="Pending"]')) {
+  const url = new URL(location.href);
+  const count = Number(url.searchParams.get("poll") || "0");
+  if (Number.isInteger(count) && count >= 0 && count < 10) {
+    setTimeout(() => {
+      if (document.hidden) return;
+      url.searchParams.set("poll", String(count + 1));
+      location.replace(url.href);
+    }, 5000);
+  }
+}

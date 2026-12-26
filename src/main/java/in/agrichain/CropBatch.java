@@ -26,6 +26,13 @@ public class CropBatch {
     @Column(nullable=false, length=64)
     String batchHash;
     boolean sample;
+    Boolean anchored;
+    Boolean confirmationRequired;
+    @ManyToOne
+    Account pending;
+    public boolean isAnchored() { return Boolean.TRUE.equals(anchored); }
+    public boolean isConfirmationRequired() { return isAnchored() || Boolean.TRUE.equals(confirmationRequired); }
+    public Account getPending() { return pending; }
 
     // These fields are updated together with each appended event and checked by replay.
     @ManyToOne(optional=false)

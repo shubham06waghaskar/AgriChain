@@ -21,6 +21,19 @@
         <strong th:text="${member.admin ? rows.size() - verified : active}"></strong></div></div>
       <div class="card"><div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg></div><div>Verified chains<strong th:text="${verified}"></strong></div></div>
     </div>
+    <section class="fabric-panel card" th:if="${!inbox.isEmpty()}">
+      <small>INCOMING PRODUCE</small>
+      <h2>Waiting for your decision</h2>
+      <a class="request-row" th:each="r : ${inbox}" th:href="|/trace/${r.batch.code}|">
+        <strong th:text="|${r.batch.code} · ${r.batch.crop} from ${r.batch.holder.name}|"></strong>
+        <span>Review handoff →</span>
+      </a>
+    </section>
+    <section class="fabric-panel card" th:if="${networkCount > 0}">
+      <small>HYPERLEDGER FABRIC · CURRENT HEADS</small>
+      <h2 th:text="|${confirmedCount} of ${networkCount} confirmed|"></h2>
+      <p>Only network batches are counted. Open a batch to verify every transaction.</p>
+    </section>
     <section th:if="${rows.isEmpty()}" class="card blank">
       <div class="tile"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#leaf"></use></svg></div>
       <h2>No batches yet</h2>
@@ -39,8 +52,9 @@
           <div><span th:text="${b.weight}"></span><small th:text="${b.origin}"></small></div>
           <div><span th:text="${b.holder.name}"></span><small th:text="|${b.eventCount} events|"></small></div>
           <div><span th:replace="~{parts :: status(${b})}"></span></div>
-          <span class="row good" th:if="${r.check.valid}"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg> Verified</span>
-          <span class="bad" th:unless="${r.check.valid}">Flagged</span>
+          <span th:if="${r.batch.anchored}" th:text="|Fabric · ${r.proof.state}|" th:class="${r.proof.matches() ? 'good' : 'bad'}"></span>
+          <span class="row good" th:if="${!r.batch.anchored && r.check.valid}"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"></use></svg> Verified</span>
+          <span class="bad" th:if="${!r.batch.anchored && !r.check.valid}">Flagged</span>
           <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#next"></use></svg>
         </a>
         <p id="no-match" hidden>No matching batches.</p>

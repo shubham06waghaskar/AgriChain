@@ -208,4 +208,40 @@ class AgriChainTests {
                 .with(user(consumer.email).roles("CONSUMER"))).andExpect(status().isForbidden());
         assertThat(batches.dashboard(consumer)).isEmpty();
     }
+
+    @Test void confirmedHandoffRequiresNamedRecipientAndFreezesHolder() {
+        sql.update("update crop_batches set confirmation_required=true where code=?",crop.code);
+        transfer();
+        var open=batches.trace(crop.code);
+        assertThat(open.waitingFor(distributor)).isTrue();
+        assertThat(open.writableBy(farmer)).isFalse();
+        assertThat(open.waitingFor(retailer)).isFalse();
+        var accept=new Forms.Update(EventType.ACCEPT,"Pune",null,"",open.batch().head);
+        assertThatThrownBy(()->updates.add(crop.code,retailer,accept)).isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(()->updates.add(crop.code,farmer,transport())).isInstanceOf(IllegalArgumentException.class);
+        updates.add(crop.code,distributor,accept);
+        assertThat(batches.trace(crop.code).writableBy(distributor)).isTrue();
+        assertThatThrownBy(()->updates.add(crop.code,distributor,accept)).isInstanceOf(AccessDeniedException.class);
+    }
+
+    @Test void rejectionKeepsCustodyAndPendingTamperIsDetected() {
+        sql.update("update crop_batches set confirmation_required=true where code=?",crop.code);
+        transfer();
+        String head=batches.trace(crop.code).batch().head;
+        updates.add(crop.code,distributor,new Forms.Update(EventType.REJECT,"Pune",null,"",head));
+        assertThat(batches.trace(crop.code).writableBy(farmer)).isTrue();
+        sql.update("update crop_batches set pending_id=? where code=?",retailer.id,crop.code);
+        assertThat(batches.trace(crop.code).check().valid()).isFalse();
+    }
+
+    @Test void fabricPayloadOmitsPrivateDataAndBindsReceipts() {
+        var registration=LedgerRecord.from(crop,null);
+        assertThat(registration.payload).doesNotContain(farmer.email,farmer.name,farmer.mobile,farmer.address);
+        assertThat(registration.signer()).isEqualTo(Role.FARMER);
+        var receipt=registration.payload+"|"+"f".repeat(64)+"|FARMER:"+farmer.id+"|-|false";
+        assertThat(registration.validateReceipt(receipt)).isEqualTo("f".repeat(64));
+        assertThatThrownBy(()->registration.validateReceipt(receipt.replace(crop.code,"AC-0000000000")))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(org.hyperledger.fabric.protos.msp.SerializedIdentity.getDefaultInstance()).isNotNull();
+    }
 }

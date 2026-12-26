@@ -9,6 +9,7 @@
   <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#leaf"></use></svg> Join AgriChain</div>
   <h1>Create an account</h1>
   <p>Choose a public display name. Your email, mobile number and address stay off the trace page.</p>
+  <p th:if="${temporaryDemo}"><strong>Temporary demo.</strong> Use fictional details and a unique test password. Accounts and batches reset when the server sleeps or restarts.</p>
   <form class="fields" th:action="@{/register}" th:object="${signup}" method="post">
     <div th:replace="~{parts :: errors}"></div>
     <div class="split">
